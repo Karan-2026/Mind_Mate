@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validations
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['name', 'examType', 'examDate', 'initialStressLevel'])
+        && data.keys().size() <= 6
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.examType is string && data.examType.size() > 0 && data.examType.size() <= 100
+        && data.examDate is string && data.examDate.size() > 0 && data.examDate.size() <= 100
+        && data.initialStressLevel is number;
+    }
+
+    function isValidMoodLogEntry(data) {
+      return data.keys().hasAll(['id', 'date', 'emoji', 'moodLabel', 'moodScore', 'energyLevel', 'sleepHours', 'studyHours', 'journalText'])
+        && data.id is string && data.id.size() <= 128
+        && data.date is string && data.date.size() <= 20
+        && data.emoji is string && data.emoji.size() <= 10
+        && data.moodLabel is string && data.moodLabel.size() <= 50
+        && data.moodScore is number && data.moodScore >= 1 && data.moodScore <= 5
+        && data.energyLevel is number && data.energyLevel >= 1 && data.energyLevel <= 10
+        && data.sleepHours is number && data.sleepHours >= 0 && data.sleepHours <= 24
+        && data.studyHours is number && data.studyHours >= 0 && data.studyHours <= 24
+        && data.journalText is string && data.journalText.size() <= 10000;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['id', 'sender', 'text', 'timestamp'])
+        && data.id is string && data.id.size() <= 128
+        && data.sender is string && (data.sender == 'student' || data.sender == 'ai')
+        && data.text is string && data.text.size() <= 10000
+        && data.timestamp is string && data.timestamp.size() <= 30;
+    }
+
+    // Path definitions
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidUserProfile(incoming());
+      allow delete: if isOwner(userId);
+
+      match /logs/{logId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(logId) && isValidMoodLogEntry(incoming());
+        allow update: if isOwner(userId) && isValidId(logId) && isValidMoodLogEntry(incoming());
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /chats/{chatId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(chatId) && isValidChatMessage(incoming());
+        allow update: if isOwner(userId) && isValidId(chatId) && isValidChatMessage(incoming());
+        allow delete: if isOwner(userId) && isValidId(chatId);
+      }
+    }
+  }
+}

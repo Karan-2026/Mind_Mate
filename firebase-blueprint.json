@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "userProfile": {
+      "title": "UserProfile",
+      "description": "User preferences and prep details",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the student"
+        },
+        "examType": {
+          "type": "string",
+          "description": "The target entrance exam"
+        },
+        "examDate": {
+          "type": "string",
+          "description": "Date of the scheduled exam"
+        },
+        "initialStressLevel": {
+          "type": "number",
+          "description": "Initial recorded stress level"
+        },
+        "welcomeMessage": {
+          "type": "string",
+          "description": "Optional custom start greeting"
+        }
+      },
+      "required": ["name", "examType", "examDate", "initialStressLevel"]
+    },
+    "moodLogEntry": {
+      "title": "MoodLogEntry",
+      "description": "An exam check-in with metrics and journal text",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "emoji": {
+          "type": "string"
+        },
+        "moodLabel": {
+          "type": "string"
+        },
+        "moodScore": {
+          "type": "number"
+        },
+        "energyLevel": {
+          "type": "number"
+        },
+        "sleepHours": {
+          "type": "number"
+        },
+        "studyHours": {
+          "type": "number"
+        },
+        "journalText": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "date", "emoji", "moodLabel", "moodScore", "energyLevel", "sleepHours", "studyHours", "journalText"]
+    },
+    "chatMessage": {
+      "title": "ChatMessage",
+      "description": "A conversation text bubble in MindMate chat rooms",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["student", "ai"]
+        },
+        "text": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string"
+        },
+        "moodIndicator": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "sender", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "userProfile",
+      "description": "Profile data for users"
+    },
+    "/users/{userId}/logs/{logId}": {
+      "schema": "moodLogEntry",
+      "description": "Mood log logs for single tracker days"
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": "chatMessage",
+      "description": "Chats with primary AI mentor"
+    }
+  }
+}

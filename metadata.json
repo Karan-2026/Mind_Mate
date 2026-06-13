@@ -1,0 +1,6 @@
+{
+  "name": "MindMate",
+  "description": "A compassionate, Gen AI-powered Mental Wellness Tracker designed for Indian students preparing for high-stakes competitive exams like JEE, NEET, and UPSC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
